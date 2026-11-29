@@ -59,6 +59,7 @@ function App() {
   const [vorname, setVorname]   = useState("");
   const [nachname, setNachname] = useState("");
   const [email, setEmail]       = useState("");
+  const [consent, setConsent]   = useState(false);
   const [q, setQ]               = useState(0);
   const [answers, setAnswers]   = useState([]);
   const [sel, setSel]           = useState(null);
@@ -78,7 +79,7 @@ function App() {
     }, 350);
   };
 
-  const canSubmit = vorname.trim() && nachname.trim() && email.includes("@");
+  const canSubmit = vorname.trim() && nachname.trim() && email.includes("@") && consent;
 
   const submit = async () => {
     if (!canSubmit) return;
@@ -144,7 +145,10 @@ function App() {
       <input style={inps} placeholder="deine@email.de" value={email} type="email"
         onChange={e => setEmail(e.target.value)}
         onKeyDown={e => e.key === "Enter" && canSubmit && submit()} />
-      <p style={{ ...ps, fontSize: 12 }}>Deine Daten werden vertraulich behandelt und nicht weitergegeben.</p>
+      <label style={{ ...ps, fontSize: 12, display: "flex", gap: 8, alignItems: "flex-start", cursor: "pointer", textAlign: "left" }}>
+        <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} style={{ marginTop: 3, flexShrink: 0 }} />
+        <span>Ich willige ein, dass meine Antworten ausgewertet werden und ich mein Ergebnis per E-Mail bekomme. Mehr dazu in der <a href="https://carobrandtcoaching.de/datenschutz/" target="_blank" rel="noopener" style={{ color: "inherit", textDecoration: "underline" }}>Datenschutzerklärung</a>.</span>
+      </label>
       <button style={canSubmit ? btn : btnOf} onClick={submit}>Mein Triggerprofil erhalten</button>
     </div>
   );
