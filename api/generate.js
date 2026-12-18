@@ -26,7 +26,7 @@ module.exports = async function handler(req, res) {
       },
       body: JSON.stringify({
         model: "claude-sonnet-5-5",
-        max_tokens: 1400,
+        max_tokens: 4000,
         messages: [{
           role: "user",
           content: `Du bist Caro Brandt, Beziehungscoach spezialisiert auf die Trigger Shift Methode. Du erstellst einen personalisierten Trigger-Report.
@@ -60,7 +60,10 @@ Gib NUR ein JSON-Objekt zurück, ohne Einleitung, ohne Backticks:
   throw new Error(`Anthropic ${aiRes.status}: ${errBody}`);
 }
     const aiData = await aiRes.json();
-    const raw = aiData.content[0].text;
+    // Textteil der Antwort suchen (neuere Modelle schicken davor andere Teile mit)
+    const textBlock = (aiData.content || []).find(b => b.type === "text");
+    if (!textBlock) { console.error("Keine Textantwort", JSON.stringify(aiData).slice(0, 500)); throw new Error("Keine Textantwort vom Modell"); }
+    const raw = textBlock.text;
     const match = raw.match(/\{[\s\S]*\}/);
     if (!match) throw new Error("Kein JSON gefunden");
     const report = JSON.parse(match[0]);
