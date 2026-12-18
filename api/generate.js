@@ -85,7 +85,7 @@ Gib NUR ein JSON-Objekt zurück, ohne Einleitung, ohne Backticks:
       })
     });
     // 3. Report per E-Mail senden
-    await fetch("https://api.brevo.com/v3/smtp/email", {
+    const mailRes = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: { "Content-Type": "application/json", "api-key": process.env.BREVO_KEY },
       body: JSON.stringify({
@@ -102,6 +102,9 @@ Gib NUR ein JSON-Objekt zurück, ohne Einleitung, ohne Backticks:
         }
       })
     });
+    // Fehler beim Mailversand sichtbar machen (Vercel Logs)
+    if (!mailRes.ok) console.error("Brevo Mailversand fehlgeschlagen", mailRes.status, await mailRes.text());
+    else console.log("Brevo Mailversand ok", mailRes.status);
     return res.status(200).json({ success: true });
 
   } catch (e) {
