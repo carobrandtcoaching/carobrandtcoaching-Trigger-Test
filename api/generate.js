@@ -6,9 +6,10 @@ module.exports = async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(200).end();
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
-  const { answers, vorname, nachname, email } = req.body;
+  const { answers, vorname, email } = req.body;
+  const nachname = (req.body.nachname || "").trim();
 
-  if (!answers || !vorname || !nachname || !email) {
+  if (!answers || !vorname || !email) {
     return res.status(400).json({ error: "Fehlende Felder" });
   }
 
@@ -38,7 +39,7 @@ WICHTIG:
 - Kurze Absätze, warm aber klar
 - Kein Psycho-Jargon
 - KEINE Bindestriche oder Gedankenstriche im Text, weder - noch —, immer Komma oder neuen Satz verwenden
-- Name der Person: ${vorname} ${nachname}
+- Name der Person: ${vorname}
 - KEINE Lösungen, KEINE Tipps, KEINE Anleitungen
 - Zeige die Tiefe des Musters, nicht den Weg raus
 
@@ -71,7 +72,7 @@ Gib NUR ein JSON-Objekt zurück, ohne Einleitung, ohne Backticks:
         email: email.trim(),
         attributes: { 
           FIRSTNAME: vorname.trim(), VORNAME: vorname.trim(),
-          LASTNAME: nachname.trim(),
+          ...(nachname ? { LASTNAME: nachname } : {}),
           PROFIL_NAME: report.profilName,
           KERNMUSTER: report.kernmuster,
           TIEFE: report.tiefe,
@@ -89,7 +90,7 @@ Gib NUR ein JSON-Objekt zurück, ohne Einleitung, ohne Backticks:
       headers: { "Content-Type": "application/json", "api-key": process.env.BREVO_KEY },
       body: JSON.stringify({
         templateId: 417,
-        to: [{ email: email.trim(), name: `${vorname} ${nachname}` }],
+        to: [{ email: email.trim(), name: vorname }],
         params: {
           VORNAME: vorname,
           PROFIL_NAME: report.profilName,
@@ -115,7 +116,7 @@ function buildEmailHtml(vorname, nachname, r) {
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f4;padding:40px 20px"><tr><td>
 <table width="600" align="center" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:8px;overflow:hidden;max-width:600px;width:100%">
 <tr><td style="background:#8C05BD;padding:32px 40px">
-  <p style="font-family:sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.7);margin:0 0 8px">Triggerprofil von ${vorname} ${nachname}</p>
+  <p style="font-family:sans-serif;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.7);margin:0 0 8px">Triggerprofil von ${vorname}</p>
   <h1 style="font-size:24px;font-weight:400;color:white;margin:0 0 8px;line-height:1.3">${r.profilName}</h1>
   <p style="font-family:sans-serif;font-size:13px;color:rgba(255,255,255,0.88);margin:0;line-height:1.5">${r.profilSub}</p>
 </td></tr>
