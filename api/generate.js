@@ -39,6 +39,7 @@ WICHTIG:
 - Kurze Absätze, warm aber klar
 - Kein Psycho-Jargon
 - KEINE Bindestriche oder Gedankenstriche im Text, weder - noch —, immer Komma oder neuen Satz verwenden
+- Fehlerfreie deutsche Rechtschreibung und Grammatik: jeder Satz ist vollständig und hat ein Verb, Kommas stehen korrekt (zum Beispiel vor dass, weil, wenn, die, der), keine Wörter fehlen. Lies jeden Satz vor der Ausgabe noch einmal und korrigiere Fehler
 - Name der Person: ${vorname}
 - KEINE Lösungen, KEINE Tipps, KEINE Anleitungen
 - Zeige die Tiefe des Musters, nicht den Weg raus
@@ -85,7 +86,7 @@ Gib NUR ein JSON-Objekt zurück, ohne Einleitung, ohne Backticks:
       })
     });
     // 3. Report per E-Mail senden
-    const mailRes = await fetch("https://api.brevo.com/v3/smtp/email", {
+    await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: { "Content-Type": "application/json", "api-key": process.env.BREVO_KEY },
       body: JSON.stringify({
@@ -102,9 +103,6 @@ Gib NUR ein JSON-Objekt zurück, ohne Einleitung, ohne Backticks:
         }
       })
     });
-    // Fehler beim Mailversand sichtbar machen (Vercel Logs)
-    if (!mailRes.ok) console.error("Brevo Mailversand fehlgeschlagen", mailRes.status, await mailRes.text());
-    else console.log("Brevo Mailversand ok", mailRes.status);
     return res.status(200).json({ success: true });
 
   } catch (e) {
