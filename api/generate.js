@@ -25,7 +25,7 @@ module.exports = async function handler(req, res) {
         "anthropic-version": "2023-06-01"
       },
       body: JSON.stringify({
-        model: "claude-haiku-4-5-20251001",
+        model: "claude-sonnet-5-5",
         max_tokens: 1400,
         messages: [{
           role: "user",
